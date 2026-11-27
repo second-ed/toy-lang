@@ -22,7 +22,7 @@ impl<'src> Parser<'src> {
     }
 
     pub(crate) fn parse(self) -> Result<Ast, ToyLangErr> {
-        Ok(Ast {})
+        todo!()
     }
 }
 

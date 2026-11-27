@@ -1,3 +1,14 @@
 fn main() {
-    print("Hello world");
+    my_string: str = "Hello world";
+
+    # print it once
+    print(my_string);
+
+    # print each letter
+    print_each_letter(my_string);
+}
+
+## This is a docstring
+fn print_each_letter(string: str) {
+    string.iter().each(print);
 }

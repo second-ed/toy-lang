@@ -44,6 +44,9 @@ pub(crate) enum Token<'src> {
     Colon,
     SemiColon,
     Comma,
+    // comments
+    Comment(&'src str),
+    DocString(&'src str),
     // comparison
     Equal,
     EqualEqual,

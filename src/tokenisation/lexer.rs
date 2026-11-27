@@ -51,6 +51,8 @@ impl<'src> Lexer<'src> {
                 ':' => Token::Colon,
                 ';' => Token::SemiColon,
                 ',' => Token::Comma,
+                // comments
+                '#' => self.scan_comment(start_idx, current),
                 // comparison
                 '!' | '=' | '>' | '<' => self.scan_comparison(current),
                 '"' => self.scan_string(start_idx, current)?,
@@ -104,6 +106,25 @@ impl<'src> Lexer<'src> {
             '*' => Token::Star,
             '%' => Token::Modulo,
             _ => unreachable!("Character is not a supported operator type: {current}"),
+        }
+    }
+
+    fn scan_comment(&mut self, start_idx: usize, current: char) -> Token<'src> {
+        let mut content_start = start_idx + current.len_utf8();
+
+        match current {
+            '#' if self.consume_if_next('#') => {
+                content_start += '#'.len_utf8();
+                let (content_end, _) = self.scan_until_char(content_start, '\n');
+                let text = &self.source[content_start..content_end].trim();
+                Token::DocString(text)
+            }
+            '#' => {
+                let (content_end, _) = self.scan_until_char(content_start, '\n');
+                let text = &self.source[content_start..content_end].trim();
+                Token::Comment(text)
+            }
+            _ => unreachable!("Character is not a supported comment type: {current}"),
         }
     }
 
@@ -166,27 +187,36 @@ impl<'src> Lexer<'src> {
 
     fn scan_string(&mut self, start_idx: usize, current: char) -> Result<Token<'src>, ToyLangErr> {
         let content_start = start_idx + current.len_utf8();
-        let mut content_end = content_start;
-        let mut closed = false;
-
-        while let Some(&(next_index, next_char)) = self.chars.peek() {
-            self.chars.next();
-
-            if next_char == '"' {
-                closed = true;
-                self.col += 1;
-                break;
-            }
-
-            content_end = next_index + next_char.len_utf8();
-            self.col += 1;
-        }
+        let (content_end, closed) = self.scan_until_char(content_start, '"');
 
         if !closed {
             return Err(ToyLangErr::Tokeniser);
         }
         let text = &self.source[content_start..content_end];
         Ok(Token::StringLiteral(text))
+    }
+
+    fn scan_until_char(&mut self, content_start: usize, stop: char) -> (usize, bool) {
+        let mut content_end = content_start;
+
+        while let Some(&(next_index, next_char)) = self.chars.peek() {
+            self.chars.next();
+
+            if next_char == stop {
+                self.col += 1;
+                return (content_end, true);
+            }
+
+            if next_char == '\n' {
+                self.line += 1;
+                self.col = 1;
+                break;
+            }
+
+            content_end = next_index + next_char.len_utf8();
+            self.col += 1;
+        }
+        (content_end, false)
     }
 }
 
@@ -429,6 +459,14 @@ mod tests {
                 )],
             ),
             (
+                "struct",
+                vec![SpannedToken::new(
+                    Token::Keyword(Keyword::Struct),
+                    Position::new(1, 1),
+                    Position::new(1, 7),
+                )],
+            ),
+            (
                 "if",
                 vec![SpannedToken::new(
                     Token::Keyword(Keyword::If),
@@ -469,11 +507,19 @@ mod tests {
                 )],
             ),
             (
-                "for",
+                "# this is a comment",
                 vec![SpannedToken::new(
-                    Token::Keyword(Keyword::For),
+                    Token::Comment("this is a comment"),
                     Position::new(1, 1),
-                    Position::new(1, 4),
+                    Position::new(1, 20),
+                )],
+            ),
+            (
+                "## this is a docstring",
+                vec![SpannedToken::new(
+                    Token::DocString("this is a docstring"),
+                    Position::new(1, 1),
+                    Position::new(1, 23),
                 )],
             ),
             (
