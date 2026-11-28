@@ -1,5 +1,5 @@
 fn main() {
-    images = ["url_1", "url_2"]
+    images: Vec[Str] = ["url_1", "url_2"]
         .map(download_image)
         .else(retry)
         .or(default);

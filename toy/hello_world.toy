@@ -1,5 +1,5 @@
 fn main() {
-    my_string: str = "Hello world";
+    my_string: Str = "Hello world";
 
     # print it once
     print(my_string);
@@ -9,6 +9,6 @@ fn main() {
 }
 
 ## This is a docstring
-fn print_each_letter(string: str) {
+fn print_each_letter(string: Str) {
     string.iter().each(print);
 }
