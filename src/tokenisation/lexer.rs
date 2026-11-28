@@ -48,6 +48,7 @@ impl<'src> Lexer<'src> {
                 '+' | '-' | '/' | '*' | '%' => self.scan_operator(current),
                 // punctuation
                 '.' => Token::Dot,
+                ':' if self.consume_if_next('=') => Token::ColonEqual,
                 ':' => Token::Colon,
                 ';' => Token::SemiColon,
                 ',' => Token::Comma,
@@ -566,6 +567,18 @@ mod tests {
                     Position::new(1, 1),
                     Position::new(1, 4),
                 )],
+            ),
+            (
+                "x := 0.0",
+                vec![
+                    SpannedToken::new(Token::Name("x"), Position::new(1, 1), Position::new(1, 2)),
+                    SpannedToken::new(Token::ColonEqual, Position::new(1, 3), Position::new(1, 5)),
+                    SpannedToken::new(
+                        Token::Float("0.0"),
+                        Position::new(1, 6),
+                        Position::new(1, 9),
+                    ),
+                ],
             ),
         ]
     }

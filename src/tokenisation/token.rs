@@ -42,6 +42,7 @@ pub(crate) enum Token<'src> {
     // punctuation
     Dot,
     Colon,
+    ColonEqual,
     SemiColon,
     Comma,
     // comments
