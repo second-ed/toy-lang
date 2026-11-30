@@ -59,7 +59,10 @@ impl<'src> Lexer<'src> {
                 '"' => self.scan_string(start_idx, current)?,
                 c if (c.is_ascii_alphabetic() || c == '_') => self.scan_name(start_idx, current),
                 c if c.is_ascii_digit() => self.scan_number(start_idx, current),
-                _ => todo!("{} is not handled", current),
+                _ => {
+                    let err_code = extract_err_msg_code_snippet(self.source, self.line);
+                    todo!("\n\n{}\n\n`{}` is not handled", err_code, current)
+                }
             };
 
             self.col += 1;
@@ -204,7 +207,12 @@ impl<'src> Lexer<'src> {
             self.chars.next();
 
             if next_char == stop {
-                self.col += 1;
+                if next_char == '\n' {
+                    self.line += 1;
+                    self.col = 1;
+                } else {
+                    self.col += 1;
+                }
                 return (content_end, true);
             }
 
@@ -218,6 +226,41 @@ impl<'src> Lexer<'src> {
             self.col += 1;
         }
         (content_end, false)
+    }
+}
+
+fn extract_err_msg_code_snippet(source: &str, line: u64) -> String {
+    source
+        .lines()
+        .enumerate()
+        .map(|(i, line)| ErrLine::new((i + 1) as u64, line))
+        .filter(|err_line| {
+            let first_line = line.saturating_sub(2);
+            let last_line = line;
+
+            (first_line..=last_line).contains(&err_line.line_num)
+        })
+        .map(ErrLine::into_string)
+        .collect::<Vec<String>>()
+        .join("\n")
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct ErrLine<'src> {
+    line_num: u64,
+    line_contents: &'src str,
+}
+
+impl<'src> ErrLine<'src> {
+    fn new(line_num: u64, line_contents: &'src str) -> Self {
+        Self {
+            line_num,
+            line_contents,
+        }
+    }
+
+    fn into_string(self) -> String {
+        format!("{:5}| {}", self.line_num, self.line_contents)
     }
 }
 

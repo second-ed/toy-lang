@@ -1,7 +1,7 @@
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Position {
-    line: u64,
-    col: u64,
+    pub(crate) line: u64,
+    pub(crate) col: u64,
 }
 
 impl Position {
