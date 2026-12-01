@@ -1,38 +1,39 @@
 use crate::parsing::nodes::{
-    block::BlockNode, op_binary::BinaryOperator, op_unary::UnaryOperator, spanned::Spanned,
+    block::BlockNode, name::NameNode, op_binary::BinaryOperator, op_unary::UnaryOperator,
+    spanned::Spanned,
 };
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) enum Expr {
+pub(crate) enum Expr<'src> {
     Unit,
-    Integer(String),
-    Float(String),
-    StringLiteral(String),
+    Integer(&'src str),
+    Float(&'src str),
+    StringLiteral(&'src str),
     Boolean(bool),
-    Name(String),
+    Name(NameNode<'src>),
     Binary {
-        left: Box<ExprNode>,
+        left: Box<ExprNode<'src>>,
         operator: BinaryOperator,
-        right: Box<ExprNode>,
+        right: Box<ExprNode<'src>>,
     },
     Unary {
         operator: UnaryOperator,
-        operand: Box<ExprNode>,
+        operand: Box<ExprNode<'src>>,
     },
     Call {
-        func: Box<ExprNode>,
-        args: Vec<ExprNode>,
+        func: Box<ExprNode<'src>>,
+        args: Vec<ExprNode<'src>>,
     },
     Member {
-        object: Box<ExprNode>,
-        name: String,
+        object: Box<ExprNode<'src>>,
+        name: NameNode<'src>,
     },
     If {
-        condition: Box<ExprNode>,
-        then_block: BlockNode,
-        else_block: Option<BlockNode>,
+        condition: Box<ExprNode<'src>>,
+        then_block: BlockNode<'src>,
+        else_block: Option<BlockNode<'src>>,
     },
-    Parenthesised(Box<ExprNode>),
+    Parenthesised(Box<ExprNode<'src>>),
 }
 
-pub(crate) type ExprNode = Spanned<Expr>;
+pub(crate) type ExprNode<'src> = Spanned<Expr<'src>>;

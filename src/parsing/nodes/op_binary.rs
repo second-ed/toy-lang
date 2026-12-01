@@ -6,7 +6,6 @@ pub(crate) enum BinaryOperator {
     Multiply,
     Divide,
     // comparison
-    Equal,
     EqualEqual,
     NotEqual,
     GreaterThan,
