@@ -1,6 +1,6 @@
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum Keyword {
-    Fn,
+    Func,
     Struct,
     If,
     Else,
@@ -13,7 +13,7 @@ pub(crate) enum Keyword {
 impl Keyword {
     pub(crate) fn from_str(text: &str) -> Option<Self> {
         match text {
-            "fn" => Some(Self::Fn),
+            "fn" => Some(Self::Func),
             "struct" => Some(Self::Struct),
             "if" => Some(Self::If),
             "else" => Some(Self::Else),

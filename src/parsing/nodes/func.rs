@@ -1,14 +1,14 @@
 use crate::parsing::nodes::{block::BlockNode, name::NameNode, spanned::Spanned};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) struct Fn<'src> {
+pub(crate) struct Func<'src> {
     pub(crate) name: NameNode<'src>,
     pub(crate) params: Vec<ParamNode<'src>>,
     pub(crate) return_type: Option<NameNode<'src>>,
     pub(crate) body: BlockNode<'src>,
 }
 
-impl<'src> Fn<'src> {
+impl<'src> Func<'src> {
     pub(crate) fn new(
         name: NameNode<'src>,
         params: Vec<ParamNode<'src>>,
@@ -24,7 +24,7 @@ impl<'src> Fn<'src> {
     }
 }
 
-pub(crate) type FnNode<'src> = Spanned<Fn<'src>>;
+pub(crate) type FuncNode<'src> = Spanned<Func<'src>>;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Param<'src> {

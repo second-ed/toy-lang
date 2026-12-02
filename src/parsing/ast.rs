@@ -1,5 +1,5 @@
-use crate::parsing::nodes::FnNode;
+use crate::parsing::nodes::FuncNode;
 
 pub(crate) struct Ast<'src> {
-    pub(crate) functions: Vec<FnNode<'src>>,
+    pub(crate) functions: Vec<FuncNode<'src>>,
 }

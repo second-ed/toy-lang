@@ -9,7 +9,7 @@ pub(crate) mod stmt;
 
 pub(crate) use block::{Block, BlockNode};
 pub(crate) use expr::{Expr, ExprNode};
-pub(crate) use func::{Fn, FnNode, Param, ParamNode};
+pub(crate) use func::{Func, FuncNode, Param, ParamNode};
 pub(crate) use name::{Name, NameNode};
 pub(crate) use spanned::Spanned;
 pub(crate) use stmt::{Stmt, StmtNode};

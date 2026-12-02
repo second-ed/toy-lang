@@ -4,7 +4,7 @@ use crate::{
     error::ToyLangErr,
     parsing::{
         ast::Ast,
-        nodes::{Fn, FnNode, Spanned},
+        nodes::{Func, FuncNode, Name, NameNode, Spanned},
     },
     tokenisation::{
         keyword::Keyword,
@@ -65,11 +65,17 @@ impl<'src> Parser<'src> {
         Ok(Ast { functions })
     }
 
-    fn parse_fn(&mut self) -> Result<FnNode<'src>, ToyLangErr> {
-        // let start = self.expect(&Token::Keyword(Keyword::Fn))?.span.start_pos;
+    fn parse_fn(&mut self) -> Result<FuncNode<'src>, ToyLangErr> {
+        let start = self.expect(&Token::Keyword(Keyword::Func))?.span.start_pos;
+        let name = self.parse_name()?;
 
-        // Ok(Spanned::new(Fn::new(), Span::new(start, end)))
+        // Ok(Spanned::new(Func::new(name), Span::new(start, end)))
         todo!()
+    }
+
+    fn parse_name(&mut self) -> Result<NameNode<'src>, ToyLangErr> {
+        let spanned_name = self.expect(&Token::Name(""))?;
+        NameNode::from_token(spanned_name)
     }
 }
 

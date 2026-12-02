@@ -497,7 +497,7 @@ mod tests {
             (
                 "fn",
                 vec![SpannedToken::new(
-                    Token::Keyword(Keyword::Fn),
+                    Token::Keyword(Keyword::Func),
                     Position::new(1, 1),
                     Position::new(1, 3),
                 )],
