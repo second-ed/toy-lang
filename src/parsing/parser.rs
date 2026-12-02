@@ -38,20 +38,22 @@ impl<'src> Parser<'src> {
         self.idx == self.tokens.len()
     }
 
-    pub(crate) fn expect(&mut self, expected: &Token<'src>) -> bool {
-        let Some(actual) = self.tokens.get(self.idx) else {
-            return false;
-        };
+    pub(crate) fn expect(
+        &mut self,
+        expected: &Token<'src>,
+    ) -> Result<SpannedToken<'src>, ToyLangErr> {
+        let matches = self
+            .peek()
+            .is_some_and(|actual| match (&actual.token, expected) {
+                (Token::Keyword(actual), Token::Keyword(expected)) => actual == expected,
+                _ => discriminant(&actual.token) == discriminant(expected),
+            });
 
-        let matches = match (&actual.token, expected) {
-            (Token::Keyword(actual), Token::Keyword(expected)) => actual == expected,
-            _ => discriminant(&actual.token) == discriminant(expected),
-        };
-
-        if matches {
-            self.idx += 1;
+        if !matches {
+            return Err(ToyLangErr::Parser);
         }
-        matches
+
+        self.next().ok_or(ToyLangErr::Parser)
     }
 
     pub(crate) fn parse(&mut self) -> Result<Ast<'src>, ToyLangErr> {
@@ -64,7 +66,8 @@ impl<'src> Parser<'src> {
     }
 
     fn parse_fn(&mut self) -> Result<FnNode<'src>, ToyLangErr> {
-        // let start = self.expect
+        // let start = self.expect(&Token::Keyword(Keyword::Fn))?.span.start_pos;
+
         // Ok(Spanned::new(Fn::new(), Span::new(start, end)))
         todo!()
     }
@@ -117,25 +120,36 @@ mod tests {
             SpannedToken::new(Token::LeftParen, Position::new(1, 1), Position::new(1, 2)),
         ],
        &Token::LeftParen,
-        true,
+        &SpannedToken::new(Token::LeftParen, Position::new(1, 1), Position::new(1, 2)),
         1
     )]
+    fn expect_ok_parser(
+        tokens: Vec<SpannedToken>,
+        expect_token: &Token,
+        expected_token: &SpannedToken,
+        expected_index: usize,
+    ) {
+        let mut parser = Parser::new(tokens);
+        let result = parser.expect(expect_token);
+        assert!(result.is_ok());
+        assert_eq!(
+            &result.expect("Result has returned Err when expects Ok"),
+            expected_token
+        );
+        assert_eq!(parser.idx, expected_index);
+    }
+
     #[test_case(
         vec![
             SpannedToken::new(Token::LeftParen, Position::new(1, 1), Position::new(1, 2)),
         ],
         &Token::RightParen,
-        false,
         0
     )]
-    fn expect_parser(
-        tokens: Vec<SpannedToken>,
-        expect_token: &Token,
-        expected_result: bool,
-        expected_index: usize,
-    ) {
+    fn expect_err_parser(tokens: Vec<SpannedToken>, expect_token: &Token, expected_index: usize) {
         let mut parser = Parser::new(tokens);
-        assert_eq!(parser.expect(expect_token), expected_result);
+        let result = parser.expect(expect_token);
+        assert!(result.is_err());
         assert_eq!(parser.idx, expected_index);
     }
 }

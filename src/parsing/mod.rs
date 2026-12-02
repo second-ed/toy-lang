@@ -6,7 +6,6 @@ pub(crate) mod ast;
 pub(crate) mod nodes;
 pub(crate) mod parser;
 
-pub(crate) fn parse<'src>(_tokens: Vec<SpannedToken<'src>>) -> Result<Ast<'src>, ToyLangErr> {
-    // Parser::new(tokens).parse()
-    todo!()
+pub(crate) fn parse(tokens: Vec<SpannedToken<'_>>) -> Result<Ast<'_>, ToyLangErr> {
+    Parser::new(tokens).parse()
 }
