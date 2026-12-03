@@ -1,6 +1,13 @@
-use crate::parsing::nodes::{
-    block::BlockNode, name::NameNode, op_binary::BinaryOperator, op_unary::UnaryOperator,
-    spanned::Spanned,
+use crate::{
+    error::ToyLangErr,
+    parsing::nodes::{
+        Name, block::BlockNode, name::NameNode, op_binary::BinaryOperator, op_unary::UnaryOperator,
+        spanned::Spanned,
+    },
+    tokenisation::{
+        keyword::Keyword,
+        token::{SpannedToken, Token},
+    },
 };
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -37,3 +44,20 @@ pub(crate) enum Expr<'src> {
 }
 
 pub(crate) type ExprNode<'src> = Spanned<Expr<'src>>;
+
+impl<'src> ExprNode<'src> {
+    pub(crate) fn from_token(token: SpannedToken<'src>) -> Result<Self, ToyLangErr> {
+        let span = token.span;
+
+        let expr = match token.token {
+            Token::Integer(text) => Expr::Integer(text),
+            Token::Float(text) => Expr::Float(text),
+            Token::StringLiteral(text) => Expr::StringLiteral(text),
+            Token::Keyword(Keyword::True) => Expr::Boolean(true),
+            Token::Keyword(Keyword::False) => Expr::Boolean(false),
+            Token::Name(text) => Expr::Name(NameNode::new(Name::new(text), span.clone())),
+            _ => return Err(ToyLangErr::Parser),
+        };
+        Ok(Spanned::new(expr, span))
+    }
+}
